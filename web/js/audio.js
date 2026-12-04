@@ -1,5 +1,6 @@
 // Sound: short effects and a shuffled music playlist (generated with fal.ai, see tools/gen-audio.sh). Missing files stay silent.
 const TRACKS = ['music', 'music2', 'music3', 'music4', 'music5'];
+const TRACK_SECONDS = 180; // each song loops for about this long before the next one comes in
 const NAMES = ['die', 'promote', 'fuse', 'boom', 'slam', 'raise', 'whoosh', 'land', 'poof', 'jump', 'step', 'rumble', 'ghost', 'hit', 'dash', 'slash', 'charge', 'zap', 'cannon', 'check', 'mate', 'select', 'click', 'start', 'win', 'lose'];
 
 export class Sfx {
@@ -15,6 +16,7 @@ export class Sfx {
     try { const r = await fetch(`assets/sfx/${n}.mp3`); if (!r.ok) return; this.buf[n] = await this.ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* silent */ }
   }
   // Play another track, never the same one twice in a row; tracks load the first time they are needed.
+  // A track loops a whole number of times (about TRACK_SECONDS in all), then hands over.
   async nextTrack() {
     if (!this.ctx || this.switching) return; this.switching = true;
     const pool = TRACKS.filter((t) => t !== this.track && !(this.bad || []).includes(t));
@@ -24,10 +26,12 @@ export class Sfx {
     if (!name) return;
     if (!this.buf[name]) { (this.bad = this.bad || []).push(name); return this.nextTrack(); }
     const now = this.ctx.currentTime;
-    if (this.music) { const old = this.music; old.src.onended = null; old.gain.gain.setValueAtTime(old.gain.gain.value, now); old.gain.gain.linearRampToValueAtTime(0, now + 0.8); old.src.stop(now + 0.85); }
+    clearTimeout(this.timer);
+    if (this.music) { const old = this.music; old.gain.gain.setValueAtTime(old.gain.gain.value, now); old.gain.gain.linearRampToValueAtTime(0, now + 0.8); old.src.stop(now + 0.85); }
     const src = this.ctx.createBufferSource(), gain = this.ctx.createGain(); src.buffer = this.buf[name];
-    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.28, now + 1.2); src.connect(gain).connect(this.master); src.start();
-    src.onended = () => { if (this.music && this.music.src === src) this.nextTrack(); };
+    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.28, now + 1.2); src.loop = true; src.connect(gain).connect(this.master); src.start();
+    const loops = Math.max(1, Math.round(TRACK_SECONDS / src.buffer.duration));
+    this.timer = setTimeout(() => this.nextTrack(), (loops * src.buffer.duration - 0.8) * 1000);
     this.music = { src, gain }; this.track = name;
   }
   play(name, { vol = 1, rate = 1 } = {}) {
