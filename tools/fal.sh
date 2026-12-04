@@ -1,7 +1,7 @@
 #!/bin/bash
-# fal.sh <model-id> '<json input>'  -> prints the result JSON. Needs curl + jq. Key from ~/.config/media-gen/env.
+# fal.sh <model-id> '<json input>'  -> prints the result JSON. Needs curl + jq, and FAL_KEY in the environment (or in the file named by FAL_ENV).
 set -euo pipefail
-set -a; . "$HOME/.config/media-gen/env"; set +a
+if [ -z "${FAL_KEY:-}" ]; then set -a; . "${FAL_ENV:-$HOME/.config/media-gen/env}"; set +a; fi
 MODEL="$1"; BODY="$2"
 SUB=$(curl -sS -X POST "https://queue.fal.run/$MODEL" -H "Authorization: Key $FAL_KEY" -H "Content-Type: application/json" -d "$BODY")
 SURL=$(jq -r '.status_url // empty' <<<"$SUB"); RURL=$(jq -r '.response_url // empty' <<<"$SUB")

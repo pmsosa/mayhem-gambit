@@ -1,4 +1,4 @@
-# browser-run ... lab-browser python /t/shot.py <url> <out.png> [wait_ms] [w] [h] [js-to-eval-before-shot]
+# <runner> ... <playwright image> python /t/shot.py <url> <out.png> [wait_ms] [w] [h] [js-to-eval-before-shot]
 import sys, json
 from playwright.sync_api import sync_playwright
 url, out = sys.argv[1], sys.argv[2]

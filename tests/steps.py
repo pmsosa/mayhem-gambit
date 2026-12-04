@@ -1,4 +1,4 @@
-# browser-run ... lab-browser python /t/steps.py <url> <outdir> <w> <h> '<json steps>'
+# <runner> ... <playwright image> python /t/steps.py <url> <outdir> <w> <h> '<json steps>'
 # steps: [{"wait":ms}, {"js":"..."}, {"shot":"name"}, {"click":[x,y]}]
 import sys, json, time
 from playwright.sync_api import sync_playwright

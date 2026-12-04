@@ -1,5 +1,5 @@
 # Shrink the generated GLBs for the web: re-encode embedded textures as 1024px JPEG. Also makes the card thumbnails.
-# docker run --rm -v /home/claude/playground/mayhem-gambit:/w lab-browser python /w/tools/optimize.py
+# Run from the repo folder in any Python image with Pillow:  docker run --rm -v "$PWD:/w" <image> python /w/tools/optimize.py
 import json, struct, io, glob, os
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -116,9 +116,14 @@ Pick one of each on the title screen; any mode works with any setup.
 
 ## Run it
 
-    docker compose -f /home/claude/playground/mayhem-gambit/compose.yaml up -d
+Play it in the browser: **https://pmsosa.github.io/mayhem-gambit/**
 
-Then open `http://skadi:9340`. It is a static site (nginx serving `web/`), with no backend and no build step.
+Or run it yourself, from the repo folder:
+
+    docker compose up -d
+
+Then open `http://localhost:9340`. It is a static site (nginx serving `web/`), with no backend and no build step,
+so any static file server pointed at `web/` works too.
 three.js is vendored in `web/vendor/`.
 
 Controls: click or tap a piece, then a marked square. Drag to orbit, scroll or pinch to zoom. `M` mutes,
@@ -126,11 +131,12 @@ Controls: click or tap a piece, then a marked square. Drag to orbit, scroll or p
 
 ## Tests
 
-    docker run --rm -v /home/claude/playground/mayhem-gambit:/app:ro node:22-alpine node /app/tests/engine.test.mjs
+    docker run --rm -v "$PWD:/app:ro" node:22-alpine node /app/tests/engine.test.mjs
 
 Checks the classic rules against known perft counts, each trait, and random games with random crews.
 `tests/soak.js` plays random games through the full animation code in a headless browser and checks the 3D
-board never disagrees with the rules engine; `tests/run.sh` drives it and takes screenshots.
+board never disagrees with the rules engine; `tests/run.sh` drives it and takes screenshots (it expects a
+Playwright image and a job runner; set `BROWSER_RUN` and `BROWSER_IMAGE` for your own).
 
 ## How it is built
 

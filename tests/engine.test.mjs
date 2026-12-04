@@ -1,4 +1,4 @@
-// Run in a container:  docker run --rm -v /home/claude/playground/mayhem-gambit:/app:ro node:22-alpine node /app/tests/engine.test.mjs
+// Run in a container:  docker run --rm -v "$PWD:/app:ro" node:22-alpine node /app/tests/engine.test.mjs
 import * as E from '../web/js/engine.js';
 const { P, N, B, R, Q, K } = E;
 let fails = 0;
