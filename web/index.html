@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mayhem Gambit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1326">
+<meta name="description" content="Cel-shaded chess with a crew you pick: bombers, mortars, phantoms and a lot of explosions.">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="loading" class="screen show">
+  <div class="logo"><span>MAYHEM</span><span>GAMBIT</span></div>
+  <div class="bar"><i id="loadbar"></i></div>
+  <p id="loadmsg">Sharpening the pawns…</p>
+</div>
+
+<div id="title" class="screen">
+  <div class="logo big"><span>MAYHEM</span><span>GAMBIT</span></div>
+  <p class="sub">Chess. But you pick the crew, and things explode.</p>
+  <div class="row">
+    <button class="btn hot" data-go="cpu">VS CPU</button>
+    <button class="btn" data-go="2p">2 PLAYERS</button>
+  </div>
+  <div id="opts">
+    <div class="row chips" data-opt="mode"><label>MODE</label><button class="chip" data-v="0">CLASSIC</button><button class="chip" data-v="1">TO THE DEATH</button><button class="chip" data-v="2">KING OF THE HILL</button></div>
+    <div class="row chips" data-opt="layout"><label>SETUP</label><button class="chip" data-v="0">CLASSIC</button><button class="chip" data-v="1">REMIX</button><button class="chip" data-v="2">KAOS</button></div>
+    <div class="row chips" data-opt="level"><label>CPU</label><button class="chip" data-v="3">BABY</button><button class="chip" data-v="0">EASY</button><button class="chip" data-v="1">NORMAL</button><button class="chip" data-v="2">HARD</button></div>
+    <p id="optmsg"></p>
+  </div>
+</div>
+
+<div id="draft" class="screen">
+  <h2><span id="draftwho">SCORCH</span> — PICK YOUR CREW</h2>
+  <div id="detail"><b id="dname">Grunt</b><i id="dtag"></i><p id="dtrait"></p></div>
+  <div id="grid"></div>
+  <div class="row">
+    <button class="btn small" id="dback">BACK</button>
+    <button class="btn small" id="drandom">SHUFFLE</button>
+    <button class="btn hot" id="dgo">FIGHT!</button>
+  </div>
+</div>
+
+<div id="hud" class="hide">
+  <div id="turn"><b id="turnname">SCORCH</b><span id="turnmsg">to move</span></div>
+  <div id="rules"></div>
+  <div id="taken"><div id="takenW"></div><div id="takenB"></div></div>
+  <div id="tools">
+    <button id="bsound" title="Sound">♪</button>
+    <button id="bflip" title="Flip camera">⟲</button>
+    <button id="bmenu" title="Quit to menu">✕</button>
+  </div>
+  <div id="card" class="hide"><img id="cimg" alt=""><div><b id="cname"></b><span id="ctype"></span><p id="ctrait"></p></div></div>
+</div>
+
+<div id="promo" class="screen"><h2>UPGRADE TO…</h2><div class="row" id="promorow"></div></div>
+
+<div id="end" class="screen">
+  <div class="logo big"><span id="endA">CHECK</span><span id="endB">MATE!</span></div>
+  <p class="sub" id="endmsg"></p>
+  <div class="row"><button class="btn hot" id="erematch">REMATCH</button><button class="btn" id="enew">NEW CREW</button></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
