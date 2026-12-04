@@ -2,6 +2,8 @@
 
 # Mayhem Gambit
 
+**[▶ Play it now in your browser](https://pmsosa.github.io/mayhem-gambit/)** (nothing to install)
+
 Chess in 3D where you pick your crew before the fight. Each of the six pieces comes in three variants: one
 plays by the classic rules, the other two bend them (pawns that blow up their killer, a rook that shells from
 where it stands, a bishop that walks through friends). It runs entirely in the browser, and every capture is an
@@ -126,8 +128,8 @@ Then open `http://localhost:9340`. It is a static site (nginx serving `web/`), w
 so any static file server pointed at `web/` works too.
 three.js is vendored in `web/vendor/`.
 
-Controls: click or tap a piece, then a marked square. Drag to orbit, scroll or pinch to zoom. `M` mutes,
-`Esc` deselects.
+Controls: click or tap a piece, then a marked square. Click an enemy piece to see what it threatens. Drag to
+orbit, scroll or pinch to zoom. `M` mutes, `N` skips to another song, `Esc` deselects.
 
 ## Tests
 
@@ -155,3 +157,8 @@ Playwright image and a job runner; set `BROWSER_RUN` and `BROWSER_IMAGE` for you
   - `tools/optimize.py`: shrinks the model textures to 1024 px JPEG (about 600 KB per piece) and makes the cards.
   - `tools/gen-audio.sh`: sound effects and music (ElevenLabs on fal), and the two board plates.
 - Research notes on the rendering approach and the fal.ai models tried: [docs/notes.md](docs/notes.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Bundled third-party files keep their own licenses: three.js (MIT) in
+`web/vendor/three/`, and the Bangers font (SIL Open Font License) in `web/assets/fonts/`.

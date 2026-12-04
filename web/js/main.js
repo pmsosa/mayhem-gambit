@@ -298,8 +298,9 @@ $('erematch').onclick = () => { sfx.play('click'); start(); };
 $('enew').onclick = () => { sfx.play('click'); enterDraft(1); };
 $('bmenu').onclick = () => { aiId++; G.busy = false; stage.clear(); toTitle(); };
 $('bflip').onclick = () => { const side = camera.position.z >= 0 ? -1 : 1; const [p, t] = VIEW.play(side); rig.fly(p, t, 0.8); };
+$('bnext').onclick = () => { sfx.unlock(); sfx.nextTrack(); };
 const sndBtn = () => $('bsound').classList.toggle('off', sfx.muted); $('bsound').onclick = () => { sfx.unlock(); sfx.toggle(); sndBtn(); }; sndBtn();
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && G.mode === 'play') select(-1); if (e.key === 'm') { sfx.toggle(); sndBtn(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && G.mode === 'play') select(-1); if (e.key === 'm') { sfx.toggle(); sndBtn(); } if (e.key === 'n') sfx.nextTrack(); });
 
 // ------------------------------------------------------------------ loop
 let last = performance.now(), acc = 0, frames = 0, slowT = 0;
