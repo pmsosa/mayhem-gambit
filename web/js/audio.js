@@ -20,7 +20,8 @@ export class Sfx {
   async nextTrack() {
     if (!this.ctx || this.switching) return; this.switching = true;
     const pool = TRACKS.filter((t) => t !== this.track && !(this.bad || []).includes(t));
-    const name = pool[Math.floor(Math.random() * pool.length)];
+    // the opener is always the first track (the most aggressive one); after that it is random
+    const name = !this.track && pool.includes(TRACKS[0]) ? TRACKS[0] : pool[Math.floor(Math.random() * pool.length)];
     if (name && !this.buf[name]) await this._load(name);
     this.switching = false;
     if (!name) return;
