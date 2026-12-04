@@ -16,6 +16,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 .logo { display: flex; flex-direction: column; line-height: .82; transform: rotate(-4deg); filter: drop-shadow(8px 8px 0 var(--ink)); }
 .logo span { font-size: clamp(54px, 13vw, 132px); color: var(--hot); -webkit-text-stroke: clamp(3px, .6vw, 6px) var(--ink); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--red); }
 .logo span + span { color: var(--paper); margin-left: .6em; text-shadow: 5px 5px 0 #7a3cff; }
+/* little name sticker tucked over the end of GAMBIT */
+.logo { position: relative; }
+.logo .by { position: absolute; right: -.9em; bottom: -.35em; z-index: 2; font-weight: 400; font-size: clamp(13px, 2.3vw, 22px); line-height: 1; padding: .28em .55em .14em; color: var(--ink); background: var(--cold); border: 3px solid var(--ink); border-radius: 3px 9px 4px 8px; box-shadow: 3px 3px 0 var(--ink); transform: rotate(9deg); filter: none; text-decoration: none; cursor: pointer; transition: transform .1s; }
+.logo .by:hover { transform: rotate(4deg) scale(1.12); }
 .logo.big span { font-size: clamp(64px, 16vw, 170px); animation: wob 2.4s ease-in-out infinite; }
 .logo.big span + span { animation-delay: -.9s; }
 @keyframes wob { 50% { transform: rotate(1.6deg) scale(1.03); } }
