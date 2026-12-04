@@ -70,8 +70,8 @@ h2 span { color: var(--team); }
 #card div { text-align: left; }
 #promorow .cardv { width: clamp(70px, 20vw, 120px); opacity: 1; filter: none; background: var(--team); }
 @media (max-height: 560px) { #detail { display: none; } .cardv { aspect-ratio: 1 / .8; } }
-#credit { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: auto; width: max-content; font: 500 12px/1 system-ui, sans-serif; letter-spacing: .02em; color: var(--paper); opacity: .4; text-decoration: none; }
-#credit:hover { opacity: .9; text-decoration: underline; }
+#credit { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: block; line-height: 0; color: var(--paper); opacity: .75; filter: drop-shadow(2px 2px 0 var(--ink)); transition: opacity .1s, transform .1s; }
+#credit:hover { opacity: 1; transform: scale(1.12) rotate(-6deg); }
 #opts { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 #opts .row { gap: 6px; align-items: center; }
 #opts label { font-size: clamp(13px, 2.4vw, 18px); color: var(--hot); width: 3.6em; text-align: right; text-shadow: 2px 2px 0 var(--ink); }
