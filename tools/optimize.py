@@ -22,13 +22,15 @@ def shrink(src, dst, size=1024, q=86):
     total = 12 + 8 + len(j) + 8 + len(nb)
     open(dst, 'wb').write(b'glTF' + struct.pack('<II', 2, total) + struct.pack('<I', len(j)) + b'JSON' + j + struct.pack('<I', len(nb)) + b'BIN\0' + nb)
     return len(d), total
-os.makedirs(f'{ROOT}/web/assets/models', exist_ok=True); os.makedirs(f'{ROOT}/web/assets/img/thumb', exist_ok=True)
-for f in sorted(glob.glob(f'{ROOT}/gen/raw/??.glb')):
-    n = os.path.basename(f); a, b = shrink(f, f'{ROOT}/web/assets/models/{n}'); print(n, a // 1024, '->', b // 1024, 'KB')
-for f in sorted(glob.glob(f'{ROOT}/gen/concept/??.png')):
+from PIL import ImageChops
+RAW, CON, MOD, THUMB = 'gen/raw2/??.multi.glb', 'gen/concept2', 'models', 'thumb'
+os.makedirs(f'{ROOT}/web/assets/{MOD}', exist_ok=True); os.makedirs(f'{ROOT}/web/assets/img/{THUMB}', exist_ok=True)
+for f in sorted(glob.glob(f'{ROOT}/{RAW}')):
+    n = os.path.basename(f)[:2] + '.glb'; a, b = shrink(f, f'{ROOT}/web/assets/{MOD}/{n}'); print(n, a // 1024, '->', b // 1024, 'KB')
+for f in sorted(glob.glob(f'{ROOT}/{CON}/??.png')):
     im = Image.open(f).convert('RGB'); bg = Image.new('RGB', im.size, 'white')
-    from PIL import ImageChops
     box = ImageChops.difference(im, bg).convert('L').point(lambda p: 255 if p > 18 else 0).getbbox() or (0, 0, *im.size)
     w, h = box[2] - box[0], box[3] - box[1]; s = max(w, h) + 24; cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
-    im = im.crop((cx - s // 2, cy - s // 2, cx + s // 2, cy + s // 2)).resize((256, 256), Image.LANCZOS)
-    im.save(f'{ROOT}/web/assets/img/thumb/{os.path.basename(f)[:2]}.jpg', quality=84)
+    big = Image.new('RGB', (im.width * 3, im.height * 3), 'white'); big.paste(im, im.size)  # room to crop past the edge
+    im = big.crop((cx - s // 2 + im.width, cy - s // 2 + im.height, cx + s // 2 + im.width, cy + s // 2 + im.height)).resize((256, 256), Image.LANCZOS)
+    im.save(f'{ROOT}/web/assets/img/{THUMB}/{os.path.basename(f)[:2]}.jpg', quality=84)

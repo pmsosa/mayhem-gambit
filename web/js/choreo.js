@@ -76,7 +76,7 @@ export class Stage {
     } else if (style === 'slice') {
       // two halves cut by a tilted plane slide apart
       const nrm = new THREE.Vector3(rand(-0.5, 0.5), 1, rand(-0.3, 0.3)).normalize(), c = v.top(0.5);
-      const mk = (sign) => { const m = pieceMaterial(v.mat.map, v.side); m.userData.u.uFlash.value = 1; m.clippingPlanes = [new THREE.Plane()]; m.side = THREE.DoubleSide;
+      const mk = (sign) => { const m = pieceMaterial(v.mat.map, v.side); m.userData.u.uFlash.value = 1; m.userData.u.uH.value = v.h; m.clippingPlanes = [new THREE.Plane()]; m.side = THREE.DoubleSide;
         const g = new THREE.Group(); g.position.copy(v.root.position); g.rotation.copy(v.root.rotation); const me = new THREE.Mesh(v.mesh.geometry, m); me.layers.set(1); g.add(me); this.scene.add(g); return { g, m, sign }; };
       const halves = [mk(1), mk(-1)]; v.root.visible = false;
       const setPlane = (h, off) => { const n = nrm.clone().multiplyScalar(h.sign); h.m.clippingPlanes[0].setFromNormalAndCoplanarPoint(n, c.clone().add(off)); };

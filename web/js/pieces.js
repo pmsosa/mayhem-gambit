@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ROSTER, TEAMS } from './roster.js';
+import { ROSTER, TEAMS, WIDTH_CAP } from './roster.js';
 import { RAMP, sqPos } from './arena.js';
 import { time } from './anim.js';
 
@@ -20,7 +20,7 @@ export async function loadModels(onProgress) {
     const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos);
     geo.rotateY(inf.yaw ?? -Math.PI / 2); // Tripo models face +X
     geo.computeBoundingBox(); const b = geo.boundingBox, s = b.getSize(new THREE.Vector3());
-    const k = Math.min(inf.h / s.y, 0.98 / Math.max(s.x, s.z));
+    const k = Math.min(inf.h / s.y, WIDTH_CAP / Math.max(s.x, s.z));
     geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); geo.scale(k, k, k);
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     if (map) { map.anisotropy = 4; }
@@ -41,19 +41,20 @@ export function pieceMaterial(map, side) {
   const u = m.userData.u = {
     uHi: { value: new THREE.Color(team.hi) }, uLo: { value: new THREE.Color(team.lo) },
     uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(0xffffff) },
-    uDis: { value: 0 }, uDisCol: { value: new THREE.Color(team.glow) }, uTint: { value: 0.78 },
+    uDis: { value: 0 }, uDisCol: { value: new THREE.Color(team.glow) }, uTint: { value: 0.78 }, uH: { value: 1 },
   };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vObj; uniform vec3 uHi, uLo, uFlashCol, uDisCol; uniform float uFlash, uDis, uTint;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vObj; uniform vec3 uHi, uLo, uFlashCol, uDisCol; uniform float uFlash, uDis, uTint, uH;\n${NOISE}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         float dn = n3(vObj * 9.0) * 0.7 + n3(vObj * 23.0) * 0.3;
         if (uDis > 0.0 && dn < uDis) discard;
         float L = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
         vec3 teamCol = mix(uLo, uHi, smoothstep(0.03, 0.38, L)) * (0.14 + 2.3 * L);
-        diffuseColor.rgb = mix(diffuseColor.rgb, teamCol, uTint);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, teamCol, uTint);
+        diffuseColor.rgb *= mix(0.62, 1.18, smoothstep(0.0, 1.0, vObj.y / uH)); // darker feet, brighter head: the top is what tells pieces apart`)
       .replace('#include <opaque_fragment>', `
         float rimF = 1.0 - max(dot(normalize(vViewPosition), normal), 0.0);
         outgoingLight += uHi * step(0.74, rimF) * 0.35 * smoothstep(0.0, 0.15, L);
@@ -72,11 +73,11 @@ export class Actor {
     this.side = side; this.type = type; this.variant = variant; this.info = ROSTER[type][variant];
     const mdl = models[this.info.id]; this.h = mdl.h;
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    this.mat = pieceMaterial(mdl.map, side); this.u = this.mat.userData.u;
+    this.mat = pieceMaterial(mdl.map, side); this.u = this.mat.userData.u; this.u.uH.value = mdl.h;
     this.mesh = new THREE.Mesh(mdl.geo, this.mat); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.body.add(this.mesh);
     this.ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(TEAMS[side].glow).multiplyScalar(1.5), transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
     this.ring.position.y = 0.006; this.ring.layers.set(1); this.ring.renderOrder = 1; this.root.add(this.ring);
-    this.home = side > 0 ? Math.PI - 0.95 : -0.95;  // three-quarter turn towards the enemy, so faces stay visible
+    this.home = side > 0 ? Math.PI : 0; // square-on to the enemy, so the flat tells (cross, crown fan) face both players
     this.root.rotation.y = this.home;
     this.phase = Math.random() * 6; this.selected = false; this.busy = false; this.sel = 0;
     this.root.userData.actor = this;

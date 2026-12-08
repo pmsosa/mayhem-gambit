@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf8><title>silhouettes</title><style>body{margin:0;background:#fff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module">
+// Squint test: every piece as a flat silhouette, seen the way the player sees their own pieces on the board.
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { ROSTER, WIDTH_CAP } from '../js/roster.js';
+const q = new URLSearchParams(location.search), dir = q.get('dir') || '../assets/models', back = q.get('view') !== 'front';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0xffffff);
+const W = 13.2, H = W * innerHeight / innerWidth, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 100);
+const el = 42 * Math.PI / 180; cam.position.set(0, 30 * Math.sin(el) + 0.75, 30 * Math.cos(el)); cam.lookAt(0, 0.75, 0); // each piece sits in its own grid cell on screen
+const mat = new THREE.MeshBasicMaterial({ color: 0x111111 }), L = new GLTFLoader(); let n = 0;
+for (let t = 1; t <= 6; t++) ROSTER[t].forEach((inf, v) => L.load(`${dir}/${inf.id}.glb`, (g) => {
+  const o = g.scene; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  const yaw = inf.yaw ?? -Math.PI / 2, rs = Math.abs(Math.cos(yaw)) > 0.5 ? Math.max(s.x, s.z) : Math.max(s.x, s.z), k = Math.min(inf.h / s.y, WIDTH_CAP / rs);
+  o.position.set(-c.x, -b.min.y, -c.z); const inner = new THREE.Group(); inner.add(o); inner.rotation.y = yaw; inner.scale.setScalar(k);
+  const piv = new THREE.Group(); piv.add(inner); piv.rotation.y = back ? Math.PI : 0.3; piv.position.set((t - 3.5) * W / 6, 0, (v - 1) * (H / 3) / Math.sin(el));
+  o.traverse((m) => { if (m.isMesh) m.material = mat; }); sc.add(piv);
+  if (++n === 18) { r.render(sc, cam); document.title = 'ready'; window.MG = 1; }
+}));
+</script>

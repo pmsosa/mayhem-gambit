@@ -40,10 +40,10 @@ Tap a card to swap the piece in the line-up and read what it does differently.
 Legal moves, captures and special moves get their own markers, and the card at the bottom explains any piece you point at.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/mayhem-gambit-crew.jpg" alt="Close-up of the orange crew: inked, cel-shaded figurines on a scratched metal board" width="100%"><br>
+<img src="docs/images/mayhem-gambit-crew.jpg" alt="Close-up of six orange pieces in a row: pawn, knight, bishop, rook, queen and king, each with an oversized bright top" width="100%"><br>
 <sub>The crew up close</sub>
-<h3>Hand-inked figurines</h3>
-The 18 models were generated from inked concept art, so the pen lines are part of the texture.
+<h3>Told apart by their tops</h3>
+Every piece type has one oversized feature shared by its three variants: round helmet, horse head, pointed mitre, battlements, a fan of spikes, a cross. Pieces are shaded brighter towards the top so it stands out.
 </td>
 </tr>
 <tr>
@@ -136,7 +136,8 @@ orbit, scroll or pinch to zoom. `M` mutes, `N` skips to another song, `Esc` dese
     docker run --rm -v "$PWD:/app:ro" node:22-alpine node /app/tests/engine.test.mjs
 
 Checks the classic rules against known perft counts, each trait, and random games with random crews.
-`tests/soak.js` plays random games through the full animation code in a headless browser and checks the 3D
+`tools/squint.py` scores how alike the piece silhouettes are (`web/dev/silhouette.html` renders them from the
+player's camera). `tests/soak.js` plays random games through the full animation code in a headless browser and checks the 3D
 board never disagrees with the rules engine; `tests/run.sh` drives it and takes screenshots (it expects a
 Playwright image and a job runner; set `BROWSER_RUN` and `BROWSER_IMAGE` for your own).
 
@@ -153,7 +154,9 @@ Playwright image and a job runner; set `BROWSER_RUN` and `BROWSER_IMAGE` for you
   not outlined. Resolution drops by itself when frames get slow.
 - **Assets** (`tools/`): everything was generated with fal.ai at build time and then committed, so the game
   needs no keys and no network beyond its own files.
-  - `tools/gen-pieces.sh`: concept art (Nano Banana 2), then image-to-3D (Tripo v2.5, 10k faces).
+  - `tools/gen-concepts.sh`: concept art from `tools/pieces.tsv`. Each type has a base drawing and its variants are
+    edits of that drawing, so the type's identifying top stays the same. Also draws a back view of each.
+  - `tools/gen-models.sh`: image-to-3D from the front and back drawings (Tripo v2.5 multi-view, 10k faces).
   - `tools/optimize.py`: shrinks the model textures to 1024 px JPEG (about 600 KB per piece) and makes the cards.
   - `tools/gen-audio.sh`: sound effects and music (ElevenLabs on fal), and the two board plates.
 - Research notes on the rendering approach and the fal.ai models tried: [docs/notes.md](docs/notes.md).
